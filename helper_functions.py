@@ -683,7 +683,6 @@ def ml_predict(args, features, metadata, variable, interpolate_to_points = True,
         #Check month of analysis time and set thresholds for winter time
         amonth = int(args.analysis_time[4:6])
         if (amonth >= 10) | (amonth <= 2): #Months Oct...Feb
-            threshold_tmin = 1
             threshold_tmax = 2
 
         #Check hour of analysis time and select indices based on them 
@@ -751,9 +750,9 @@ def ml_predict(args, features, metadata, variable, interpolate_to_points = True,
     #Predictions back to forecast corrections
     ml_correction = forecasts_point - xgb_forecast_qm
 
-    #Set limit for ml_correction values that they can be only between -10...8
-    ml_correction[ml_correction > 8] = 8
-    ml_correction[ml_correction < -10] = -10  
+    #Set limit for ml_correction values that they can be only between -8...10 (notice! positive ml_correction lowers the temperature compared to meps and vice versa)
+    ml_correction[ml_correction > 10] = 10
+    ml_correction[ml_correction < -8] = -8
 
     # Store data to list where each leadtime is own item (leadtimes: +2h..+66h)
     ml_results = []
